@@ -7,6 +7,7 @@ import {
   FilePenLine,
   LayoutDashboard,
   CreditCard,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -73,6 +74,12 @@ const navigationItems = [
     href: "/settings",
     icon: Settings,
     id: 'settings'
+  },
+  {
+    name: "Clients",
+    href: "/client-management",
+    icon: Users,
+    id: 'clientmanagement'
   },
 ];
 

@@ -1,10 +1,11 @@
 "use client";
 
-import React from 'react';
-import { Bell } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useMobile } from '@/hooks/useMobile';
+import React, { useEffect, useRef, useState } from "react";
+import { Bell } from "lucide-react";
+import Link from "next/link";
+import { useMobile } from "@/hooks/useMobile";
+import { Notifications } from "@/components/notifications/Notifications";
+
 export interface TopNavbarProps {
   user?: {
     name?: string;
@@ -16,50 +17,84 @@ export interface TopNavbarProps {
   className?: string;
 }
 
-export function TopNavbar({ 
-  user, 
-  className = '' 
-}: TopNavbarProps) {
-  const router = useRouter();
+export function TopNavbar({ user, className = "" }: TopNavbarProps) {
   const { isDesktop } = useMobile();
-  return (
-    <nav className={`bg-white border-b border-border  z-20${className}`}>
-      <div className="px-6 py-2 flex justify-end">
-        <div className="flex items-center justify-between">
-          
+  const [showNotifications, setShowNotifications] = useState(false);
+  const notificationsRef = useRef<HTMLDivElement>(null);
 
-          <div className="flex items-center gap-4">
-            <button 
-            className="p-2 text-muted hover:text-text hover:bg-background rounded-lg transition-colors"
-            onClick={() => router.push('/notifications')}
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        notificationsRef.current &&
+        !notificationsRef.current.contains(event.target as Node)
+      ) {
+        setShowNotifications(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowNotifications(false);
+      }
+    };
+
+    if (showNotifications) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showNotifications]);
+
+  return (
+    <nav className={`z-20 border-b border-border bg-white ${className}`}>
+      <div className="flex justify-end px-6 py-2">
+        <div className="flex items-center gap-4">
+          <div className="relative" ref={notificationsRef}>
+            <button
+              type="button"
+              className="rounded-lg p-2 text-muted transition-colors hover:bg-background hover:text-text"
+              aria-label="Notifications"
+              aria-expanded={showNotifications}
+              onClick={() => setShowNotifications((open) => !open)}
             >
-              <Bell className="w-5 h-5" id='notifications'/>
+              <Bell className="h-5 w-5" id="notifications" />
             </button>
 
-            <Link
-              href="/settings"
-              className="flex items-center gap-2 text-sm text-text hover:bg-background rounded-lg transition-colors"
-            >
-              <div className="flex items-center gap-2">
-                {user?.avatar ? (
-                  <img
-                    src={user.avatar}
-                    alt={user.name || 'User'}
-                    className="w-6 h-6 rounded-full"
-                  />
-                ) : (
-                  <div className="w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs">
-                    {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-                  </div>
-                )}
-                {isDesktop && (
-                  <span className="font-medium">My Account</span>
-                )}
+            {showNotifications && (
+              <div className="absolute right-0 top-full z-50 mt-2">
+                <Notifications
+                  variant="popover"
+                  onClose={() => setShowNotifications(false)}
+                />
               </div>
-            </Link>
+            )}
           </div>
+
+          <Link
+            href="/settings"
+            className="flex items-center gap-2 rounded-lg text-sm text-text transition-colors hover:bg-background"
+          >
+            <div className="flex items-center gap-2">
+              {user?.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={user.name || "User"}
+                  className="h-6 w-6 rounded-full"
+                />
+              ) : (
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-white">
+                  {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                </div>
+              )}
+              {isDesktop && <span className="font-medium">My Account</span>}
+            </div>
+          </Link>
         </div>
       </div>
     </nav>
   );
-} 
+}

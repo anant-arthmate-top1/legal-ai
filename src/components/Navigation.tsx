@@ -80,6 +80,12 @@ const navigationItems = [
     icon: Settings,
     id: 'settings'
   },
+  {
+    name: "Client Management",
+    href: "/client-management",
+    icon: Users,
+    id: 'clientmanagement'
+  },
 ];
 
 export function Navigation() {

@@ -5,9 +5,15 @@ interface NotificationItemProps {
   notification: NotificationData;
   formatDateTime: (dateString: string) => string;
   onClick?: (notification: NotificationData) => void;
+  compact?: boolean;
 }
 
-export function NotificationItem({ notification, formatDateTime, onClick }: NotificationItemProps) {
+export function NotificationItem({
+  notification,
+  formatDateTime,
+  onClick,
+  compact = false,
+}: NotificationItemProps) {
   const getTitle = (message: string) => {
     const lines = message.split('\n');
     return lines[0] || 'Notification';
@@ -41,24 +47,31 @@ export function NotificationItem({ notification, formatDateTime, onClick }: Noti
         }
       }}
     >
-      <div className="px-4 py-3">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-info-light rounded-lg flex items-center justify-center">
-            <Bell className="w-4 h-4 text-info" />
+      <div className={compact ? "px-3 py-2.5" : "px-4 py-3"}>
+        <div className="flex items-start gap-3">
+          <div
+            className={`flex shrink-0 items-center justify-center rounded-lg bg-info-light ${
+              compact ? "h-7 w-7" : "h-8 w-8"
+            }`}
+          >
+            <Bell className={compact ? "h-3.5 w-3.5 text-info" : "h-4 w-4 text-info"} />
           </div>
-          
-          <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-text">
-              {getTitle(notification.message || '')}
+
+          <div className="min-w-0 flex-1">
+            <h3 className={`font-medium text-text ${compact ? "text-sm" : ""}`}>
+              {getTitle(notification.message || "")}
             </h3>
-            {getDescription(notification.message || '') && (
-              <p className="text-sm text-text-light mt-1">
-                {getDescription(notification.message || '')}
+            {!compact && getDescription(notification.message || "") && (
+              <p className="mt-1 text-sm text-text-light">
+                {getDescription(notification.message || "")}
               </p>
             )}
-            
-            {/* Metadata */}
-            <div className="flex items-center gap-4 mt-2 text-xs">
+
+            <div
+              className={`flex flex-wrap items-center gap-2 text-xs ${
+                compact ? "mt-1" : "mt-2 gap-4"
+              }`}
+            >
               {notification.dairy_number && (
                 <span className="text-muted">
                   Diary: {notification.dairy_number}

@@ -1,16 +1,35 @@
 import { useUserContext } from "@/context/userContext";
 import { routeConfig } from "@/lib/routeConfig";
 import { signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { GeneralSettings } from "./GeneralSettings";
 import { TeamManagement } from "./TeamManagement";
-import { Subscriptions } from "../Subscriptions";
+import { Notifications } from "../notifications/Notifications";
+
+type SettingsTab = "general" | "team" | "notifications" | "subscription";
+
+const TAB_STYLES = {
+  active: "bg-white text-gray-800 shadow-sm",
+  inactive: "text-gray-600 hover:text-gray-800",
+};
 
 export function Settings() {
-  const [activeTab, setActiveTab] = useState<"general" | "team" | "subscription">("general");
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
   const { dispatchUser } = useUserContext();
   const router = useRouter();
+
+  useEffect(() => {
+    if (tabParam === "notifications") {
+      setActiveTab("notifications");
+    } else if (tabParam === "team") {
+      setActiveTab("team");
+    } else if (tabParam === "general" || !tabParam) {
+      setActiveTab("general");
+    }
+  }, [tabParam]);
 
   const handleLogout = async () => {
     dispatchUser({ type: "LOGOUT_USER" });
@@ -18,40 +37,55 @@ export function Settings() {
     router.push(routeConfig.publicRoutes.login);
   };
 
-  return (
-    <div className="h-full flex flex-col bg-gray-50">
-      <div className="p-6 bg-white border-b">
-        <h1 className="text-2xl font-semibold text-gray-800 mb-6">Settings</h1>
+  const setTab = (tab: SettingsTab) => {
+    setActiveTab(tab);
+    if (tab === "subscription") {
+      router.push(routeConfig.privateRoutes.subscriptions);
+      return;
+    }
+    const query = tab === "general" ? "" : `?tab=${tab}`;
+    router.replace(`/settings${query}`);
+  };
 
-        {/* Tabs */}
-        <div className="flex space-x-1 rounded-lg bg-gray-100 p-1 w-fit">
+  return (
+    <div className="flex h-full flex-col bg-gray-50">
+      <div className="border-b bg-white p-6">
+        <h1 className="mb-6 text-2xl font-semibold text-gray-800">Settings</h1>
+
+        <div className="flex w-fit space-x-1 rounded-lg bg-gray-100 p-1">
           <button
-            className={`px-4 py-2 rounded-md text-sm font-medium ${
-              activeTab === "general"
-                ? "bg-white text-gray-800 shadow-sm"
-                : "text-gray-600 hover:text-gray-800"
+            type="button"
+            className={`rounded-md px-4 py-2 text-sm font-medium ${
+              activeTab === "general" ? TAB_STYLES.active : TAB_STYLES.inactive
             }`}
-            onClick={() => setActiveTab("general")}
+            onClick={() => setTab("general")}
           >
             General
           </button>
           <button
-            className={`px-4 py-2 rounded-md text-sm font-medium ${
-              activeTab === "team"
-                ? "bg-white text-gray-800 shadow-sm"
-                : "text-gray-600 hover:text-gray-800"
+            type="button"
+            className={`rounded-md px-4 py-2 text-sm font-medium ${
+              activeTab === "notifications" ? TAB_STYLES.active : TAB_STYLES.inactive
             }`}
-            onClick={() => setActiveTab("team")}
+            onClick={() => setTab("notifications")}
+          >
+            Notifications
+          </button>
+          <button
+            type="button"
+            className={`rounded-md px-4 py-2 text-sm font-medium ${
+              activeTab === "team" ? TAB_STYLES.active : TAB_STYLES.inactive
+            }`}
+            onClick={() => setTab("team")}
           >
             Team management
           </button>
           <button
-            className={`px-4 py-2 rounded-md text-sm font-medium ${
-              activeTab === "subscription"
-                ? "bg-white text-gray-800 shadow-sm"
-                : "text-gray-600 hover:text-gray-800"
+            type="button"
+            className={`rounded-md px-4 py-2 text-sm font-medium ${
+              activeTab === "subscription" ? TAB_STYLES.active : TAB_STYLES.inactive
             }`}
-            onClick={() => router.push(routeConfig.privateRoutes.subscriptions)}
+            onClick={() => setTab("subscription")}
           >
             Subscription
           </button>
@@ -61,7 +95,11 @@ export function Settings() {
       <div className="flex-1 p-6">
         {activeTab === "general" && <GeneralSettings onLogout={handleLogout} />}
         {activeTab === "team" && <TeamManagement />}
-        
+        {activeTab === "notifications" && (
+          <div className="overflow-hidden rounded-lg border bg-white">
+            <Notifications variant="embedded" />
+          </div>
+        )}
       </div>
     </div>
   );

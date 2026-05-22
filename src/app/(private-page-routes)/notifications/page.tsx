@@ -1,11 +1,15 @@
 "use client";
 
-import { Notifications } from "@/components/notifications/Notifications";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function CasesPage() {
-  return (
-    <main className="flex-1">
-      <Notifications />
-    </main>
-  );
+/** Legacy route — notifications live under Settings */
+export default function NotificationsPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/settings?tab=notifications");
+  }, [router]);
+
+  return null;
 } 

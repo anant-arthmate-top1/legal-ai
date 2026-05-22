@@ -15,6 +15,7 @@ const routeConfig: Record<string, { label: string; icon?: React.ReactNode }> = {
   '/editor': { label: 'Legal Editor' },
   '/team': { label: 'Team Management' },
   '/settings': { label: 'Settings' },
+  '/client-management': { label: 'Client Management' },
 };
 
 export const useBreadcrumbs = (
